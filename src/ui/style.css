@@ -66,3 +66,8 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
 .install{display:none;margin-top:14px;background:rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;color:#fff;font-size:15px}
 .install.show{display:block}
+/* iPhone home-screen app: keep the header below the status bar and content inside the safe area */
+header.band{padding-top:calc(clamp(22px,4vw,48px) + env(safe-area-inset-top,0px))}
+header .ropes.t{top:env(safe-area-inset-top,0px)}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+footer.band{padding-bottom:calc(clamp(22px,4vw,48px) + env(safe-area-inset-bottom,0px))}

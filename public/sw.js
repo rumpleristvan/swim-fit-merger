@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached on first visit; workout files are never cached.
-const CACHE = 'swim-fit-merger-v1';
+const CACHE = 'swim-fit-merger-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
