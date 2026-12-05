@@ -1,0 +1,68 @@
+/* VOICE: calm, precise tool — a pool-deck timing board, not a marketing page
+   IDEA: the pool lane: lengths as tiles between lane ropes, heart rate riding above
+   PICTURE: the merged swim drawn as a lane chart — distance steps + H10 HR line
+   COLOUR and TYPE: pool blue ground band, white tiles, lane-rope red accent; Barlow + Barlow Condensed numerals
+   LAYOUT: header band → two file slots → result board with chart → notes → how-to */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fa,#06151d);--card:light-dark(#fff,#0c2330);--ink:light-dark(#0b2230,#e6f1f6);--mute:light-dark(#557080,#8fb0c0);--pool:light-dark(#0b4f6c,#0b3d55);--water:#1fa2c9;--rope:#e63946;--line:light-dark(#d5e3ea,#1c3a4a);--ok:light-dark(#127a4a,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--pool);color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+header p{margin:10px 0 0;max-width:62ch;color:#cfe8f2}
+.ropes{position:absolute;inset:auto 0 0 0;height:18px;background:repeating-linear-gradient(90deg,var(--rope) 0 14px,#fff 14px 28px);opacity:.9}
+.ropes.t{top:0;bottom:auto;height:6px;opacity:.5}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.slot{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s}
+.slot:hover,.slot:focus-within,.slot.drag{border-color:var(--water)}
+.slot.ready{border-style:solid;border-color:var(--water)}
+.slot h2{font-size:24px}.slot .src{color:var(--mute);font-size:14px}
+.slot .info{font-size:15px}.slot .info b{font-weight:600}
+.slot input{position:absolute;width:1px;height:1px;opacity:0}
+.drop{margin-top:14px;color:var(--mute);font-size:14px}
+.err{background:light-dark(#fde8ea,#3a1218);color:light-dark(#8a1020,#ffb3bd);border-radius:10px;padding:12px 14px;margin-top:14px;display:none}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.btn{min-height:46px;padding:0 22px;border-radius:10px;border:0;background:var(--rope);color:#fff;font-weight:600;cursor:pointer}
+.btn[disabled]{background:var(--line);color:var(--mute);cursor:not-allowed}
+.btn.sec{background:var(--pool)}
+.btn:focus-visible,.slot:focus-within{outline:3px solid var(--water);outline-offset:2px}
+details.adv{margin-top:16px;background:var(--card);border-radius:12px;padding:12px 16px;border:1px solid var(--line)}
+details.adv summary{cursor:pointer;font-weight:600}
+.opts{display:grid;gap:12px;margin-top:12px}
+.opts label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.opts input[type=number]{width:90px;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.opts input[type=checkbox]{width:22px;height:22px}
+.opts small{color:var(--mute);width:100%}
+@media(max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+#result{display:none}
+.board{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:clamp(16px,3vw,28px)}
+.board h2{font-size:clamp(26px,3.4vw,36px)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{border-top:4px solid var(--water);padding-top:8px}
+.kpi:nth-child(3),.kpi:nth-child(4){border-color:var(--rope)}
+.kpi .v{font-size:clamp(28px,4vw,40px);font-weight:700;white-space:nowrap}
+.kpi .l{color:var(--mute);font-size:14px}
+.fig{position:relative;min-height:300px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.notes{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.notes li{padding:10px 14px;border-radius:10px;background:var(--bg);font-size:15px}
+.notes li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+.notes li.warn{background:light-dark(#fff4e0,#33260c)}
+.notes li.warn::before{content:"! ";color:#d98a00;font-weight:700}
+.dl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+.dl .fn{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:240px}}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.how h2{font-size:22px;margin-bottom:6px}.how p{margin:0;color:var(--mute);font-size:15px}
+.how .n{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:700;color:var(--water);line-height:1}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.install{display:none;margin-top:14px;background:rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;color:#fff;font-size:15px}
+.install.show{display:block}

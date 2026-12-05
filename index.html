@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swim FIT Merger</title>
+<meta name="description" content="Apple Watch úszás + Polar H10 pulzus egy Strava-kompatibilis FIT fájlba. Helyben, a böngészőben fut.">
+<meta name="theme-color" content="#0b4f6c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Swim FIT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="band"><div class="ropes t"></div><div class="wrap">
+  <h1>Apple Watch úszás + Polar H10 pulzus → Strava</h1>
+  <p>Válaszd ki a két FIT fájlt. A táv, a tempó és a szakaszok az órából jönnek, a pulzus másodpercenként a H10-ből. Minden a böngésződben történik, a fájlok nem kerülnek fel sehova.</p>
+  <div class="install" id="install">Telepítés iPhone-ra: Safari → Megosztás gomb → <b>Főképernyőhöz adás</b>. Utána saját ikonnal, internet nélkül is fut.</div>
+</div><div class="ropes"></div></header>
+
+<section class="band"><div class="wrap">
+  <div class="slots">
+    <label class="slot" id="slot-watch" tabindex="-1">
+      <span class="src">1. Strava → az Apple Watch-os aktivitás → ⋯ → Export Original</span>
+      <h2>Apple Watch</h2>
+      <span class="info" id="info-watch">Koppints ide, vagy húzd ide a fájlt.</span>
+      <input type="file" accept=".fit,.FIT" id="in-watch">
+    </label>
+    <label class="slot" id="slot-polar" tabindex="-1">
+      <span class="src">2. Polar Flow web → ugyanaz az edzés → Exportálás → FIT</span>
+      <h2>Polar H10</h2>
+      <span class="info" id="info-polar">Koppints ide, vagy húzd ide a fájlt.</span>
+      <input type="file" accept=".fit,.FIT" id="in-polar">
+    </label>
+  </div>
+  <p class="drop">Mindegy, melyik fájl hova kerül: a program a tartalmuk alapján felismeri, melyik az óráé és melyik a pulzuspánté.</p>
+  <div class="err" id="err" role="alert"></div>
+  <details class="adv"><summary>Haladó beállítások</summary>
+    <div class="opts">
+      <label><input type="checkbox" id="opt-keep"> Elrugaszkodások megtartása a távban <small>Alapból a 15 mp-nél rövidebb „hosszokat” (a pihenőkkel együtt) a program kiveszi a távból.</small></label>
+      <label>Elrugaszkodás határa <input type="number" id="opt-short" value="15" min="5" max="30"> mp</label>
+      <label>Legrövidebb hihető úszásidő <input type="number" id="opt-frac" value="60" min="30" max="90"> % a tipikus hosszidőből <small>Ha a Watch pihenőjelzése után ennél kevesebb jutna úszásra (pl. deszkás lábtempó), a program a falérintések közötti valódi időből számol.</small></label>
+    </div>
+  </details>
+  <div class="actions"><button class="btn" id="go" disabled>Egyesítés</button><span class="drop" id="status"></span></div>
+</div></section>
+
+<section class="band" id="result" aria-live="polite"><div class="wrap"><div class="board">
+  <h2 id="r-title"></h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v num" id="k-dist"></div><div class="l">táv</div></div>
+    <div class="kpi"><div class="v num" id="k-time"></div><div class="l">idő</div></div>
+    <div class="kpi"><div class="v num" id="k-hr"></div><div class="l">átlag / max pulzus (H10)</div></div>
+    <div class="kpi"><div class="v num" id="k-n"></div><div class="l">pulzusminta</div></div>
+  </div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Táv és pulzus az idő függvényében"></svg></div>
+  <div class="legend"><span><i style="background:var(--water)"></i>megtett táv</span><span><i style="background:var(--rope)"></i>pulzus (H10)</span><span><i style="background:var(--line);height:10px"></i>pihenő</span></div>
+  <ul class="notes" id="notes"></ul>
+  <div class="dl"><button class="btn" id="save">FIT fájl letöltése</button><button class="btn sec" id="share" hidden>Megosztás / Mentés a Fájlokba</button><span class="fn" id="fname"></span></div>
+  <div class="err" id="save-err" role="alert"></div>
+</div></div></section>
+
+<section class="band"><div class="wrap how">
+  <div><div class="n">1</div><h2>Két export</h2><p>Strava weben az eredeti Watch-aktivitás → Export Original. Polar Flow weben ugyanaz az edzés → Exportálás → FIT.</p></div>
+  <div><div class="n">2</div><h2>Egyesítés itt</h2><p>Ellenőrizd az átfedést és a jegyzeteket. A program jelzi, ha a két fájl nem ugyanarról az úszásról szól, vagy ha a két óra ideje eltér.</p></div>
+  <div><div class="n">3</div><h2>Feltöltés</h2><p>Mentsd el az eredeti FIT-et, töröld az eredeti aktivitást a Stravából (különben „Duplicate” hibát kapsz), majd töltsd fel az új fájlt: strava.com/upload/select.</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Swim FIT Merger · a pulzus forrása a Polar H10, a táv és a szakaszok az Apple Watch adatai. Egy hosszon belül a tempó a hossz idejéből számolt egyenletes érték.</div></footer>
+
+<script type="module" src="/src/ui/main.ts"></script>
+</body>
+</html>

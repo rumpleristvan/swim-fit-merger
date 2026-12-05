@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# personal workout files never go into the repository
+*.fit
+*.FIT
+tests/fixtures/personal/
