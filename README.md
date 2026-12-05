@@ -109,6 +109,8 @@ tests/regression/     real swims - runs only when tests/fixtures/personal/ exist
 tools/python/         the original Python prototype (same output byte for byte)
 ```
 
+More on how the PWA works (manifest, service worker, offline, iPhone specifics): [docs/PWA.md](docs/PWA.md) (Hungarian).
+
 ## Development
 
 ```
