@@ -42,6 +42,46 @@ A letöltött FIT a Letöltések mappába kerül. A Strava-feltöltés a webes f
 
 Új verzió a `main` ágra feltöltés után néhány perccel kikerül; a telepített app a következő, internettel történő megnyitáskor magától frissül.
 
+## A kiinduló fájlok letöltése
+
+A Strava és a Polar Flow mobilappjából nem lehet FIT fájlt exportálni, ezért mindkettőt a **webes felületről** kell letölteni. Macen ez egyszerű böngészőben megy, iPhone-on Safariban, **asztali webhely** módban.
+
+### Asztali webhely kérése iPhone-on (Safari)
+
+Nyisd meg az oldalt, koppints a címsor bal szélén az **aA** (vagy ☰) ikonra, majd válaszd az **Asztali webhely kérése** pontot. Így ugyanazok a menük jelennek meg, mint gépen.
+
+### 1. Apple Watch-úszás a Stravából (Export Original)
+
+1. Nyisd meg a **strava.com** oldalt, és jelentkezz be.
+2. Nyisd meg az Apple Watch-csal rögzített úszást (nem a Polar-edzést, ha az is fent van).
+3. Az aktivitás oldalán a **⋯** menüben válaszd az **Export Original** pontot. A fájl neve általában `Evening_Swim.fit` vagy hasonló.
+
+Gyorsabb út: az aktivitás azonosítóját (a címben a `/activities/` utáni szám) beírva közvetlenül is letölthető:
+
+```
+https://www.strava.com/activities/AZONOSÍTÓ/export_original
+```
+
+iPhone-on az azonosító a Strava appból is megszerezhető: aktivitás → **Megosztás** → **Link másolása**; a linket Safariban megnyitva látszik a cím.
+
+Fontos: az **Export GPX** nem jó, mert abból hiányoznak a medencehosszok. Az **Export Original** kell.
+
+### 2. Polar H10-felvétel a Polar Flow-ból (FIT export)
+
+1. Nyisd meg a **flow.polar.com** oldalt, és jelentkezz be.
+2. A **Napló**ban (Diary) nyisd meg ugyanannak az úszásnak a Polar-edzését.
+3. Az edzés oldalán válaszd az **Exportálás** lehetőséget, majd a **FIT** formátumot (ne a TCX-et vagy GPX-et). A fájl neve általában `Vezetéknév_Keresztnév_ÉÉÉÉ-HH-NN_óó-pp-mm.FIT`.
+
+Nem kell előtte a távot beírni a Flow-ban, és a Polar-edzést sem kell a Stravába feltölteni.
+
+### 3. Egyesítés és feltöltés
+
+1. iPhone-on mindkét fájl a **Fájlok → Letöltések** mappába kerül; Macen a Letöltések mappába.
+2. Nyisd meg a Swim FIT appot, válaszd ki a két fájlt (a sorrend mindegy), és nyomd meg az **Egyesítés** gombot.
+3. Mentsd el a kész fájlt (`Uszas_ÉÉÉÉ-HH-NN_AppleWatch_PolarH10.fit`).
+4. Töröld a Stravából az eredeti Apple Watch-os aktivitást (lásd lent).
+5. Töltsd fel az új fájlt: **strava.com/upload/select** → **Fájl kiválasztása**. iPhone-on ez is asztali webhely módban megy.
+
 ### Teendő a Stravában feltöltés előtt
 
 Az eredeti Apple Watch-os aktivitást előbb töröld a Stravából (miután az *Export Original* fájlt már letöltötted), különben a Strava „Duplicate” hibával elutasítja az egyesített fájlt. A törléssel az aktivitás kudosai és hozzászólásai elvesznek.
