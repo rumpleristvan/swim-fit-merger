@@ -19,7 +19,8 @@
 
 <header class="band"><div class="ropes t"></div><div class="wrap">
   <h1>Apple Watch úszás + Polar H10 pulzus → Strava</h1>
-  <p>Válaszd ki a két FIT fájlt. A táv, a tempó és a szakaszok az órából jönnek, a pulzus másodpercenként a H10-ből. Minden a böngésződben történik, a fájlok nem kerülnek fel sehova.</p>
+  <p>Úszás közben a csuklón mért pulzus gyakran pontatlan, a mellkaspánt jele pedig víz alatt nem jut el az órához. A beépített memóriás pántok, mint a Polar H10, ezért maguk rögzítik az edzést. Ez az app a pánt pulzusával egészíti ki az Apple Watch úszását – táv, hosszok, pihenők az órából, pulzus másodpercenként a pántból –, és egy Stravába feltölthető FIT fájlt készít belőle.</p>
+  <p class="sub">Minden a böngésződben történik, a fájlok nem kerülnek fel sehova. <a href="#about">Részletesen a működésről ↓</a></p>
   <div class="install" id="install">Telepítés iPhone-ra: Safari → Megosztás gomb → <b>Főképernyőhöz adás</b>. Utána saját ikonnal, internet nélkül is fut.</div>
 </div><div class="ropes"></div></header>
 
@@ -64,6 +65,24 @@
   <div class="dl"><button class="btn" id="save">FIT fájl letöltése</button><button class="btn sec" id="share" hidden>Megosztás / Mentés a Fájlokba</button><span class="fn" id="fname"></span></div>
   <div class="err" id="save-err" role="alert"></div>
 </div></div></section>
+
+<section class="band about" id="about"><div class="wrap">
+  <h2>Miért kell pulzuspánt úszáshoz?</h2>
+  <div class="about-cols">
+    <div>
+      <h3>A csuklós mérés korlátai</h3>
+      <p>Az okosórák optikai pulzusmérője a bőrön átjutó fényből számol. Vízben a szíj elcsúszik, a karmozgás erős, a víz zavarja a fényt, ezért a mért érték gyakran késik, kimarad vagy a valósnál alacsonyabb – különösen a gyors, intervallumos részeken.</p>
+    </div>
+    <div>
+      <h3>Mellkaspánt memóriával</h3>
+      <p>A mellkaspánt a szív elektromos jelét méri, ezért pontosabb. A Bluetooth viszont víz alatt nem működik, így az óra élőben nem kapja meg a jelét. A memóriás pántok (pl. Polar H10) az edzést magukban tárolják, és utólag a gyártó telefonos alkalmazásával szinkronizálhatók – innen exportálható FIT fájlként.</p>
+    </div>
+    <div>
+      <h3>Mit csinál az app?</h3>
+      <p>Az Apple Watch fájljából megtartja a távot, a medencehosszokat, a pihenőket és a szakaszokat, a pulzust pedig másodpercenként a pántból veszi. Ellenőrzi, hogy a két felvétel ugyanarról az úszásról szól-e és a két óra ideje egyezik-e, kezeli a tévesen jelzett pihenőket (pl. deszkás lábtempó) és az elrugaszkodásokat. Az eredmény egyetlen fájl, amely a Stravában úgy jelenik meg, mintha az óra mérte volna a pánt pulzusát.</p>
+    </div>
+  </div>
+</div></section>
 
 <section class="band"><div class="wrap how">
   <div><div class="n">1</div><h2>Két export</h2><p>Strava weben az eredeti Watch-aktivitás → Export Original. Polar Flow weben ugyanaz az edzés → Exportálás → FIT.</p></div>

@@ -71,3 +71,12 @@ header.band{padding-top:calc(clamp(22px,4vw,48px) + env(safe-area-inset-top,0px)
 header .ropes.t{top:env(safe-area-inset-top,0px)}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 footer.band{padding-bottom:calc(clamp(22px,4vw,48px) + env(safe-area-inset-bottom,0px))}
+
+header p.sub{margin-top:8px;font-size:15px}
+header p.sub a{color:#fff;text-underline-offset:3px}
+.about{background:var(--card);border-top:1px solid var(--line)}
+.about h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+.about h3{font-family:"Barlow Condensed",sans-serif;font-size:21px;margin:0 0 6px;color:light-dark(#0b4f6c,#1fa2c9)}
+.about p{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
+.about-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:760px){.about-cols{grid-template-columns:minmax(0,1fr)}}
