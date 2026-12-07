@@ -123,3 +123,5 @@ npm run build      # -> dist/
 
 Pushing to `main` runs typecheck, tests and build in GitHub Actions and deploys `dist/` to GitHub Pages.
 Personal workout files must never be committed (`*.fit` is git-ignored).
+
+A kód felépítése, nyelvei és fájlonkénti leírása: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (magyarul).
