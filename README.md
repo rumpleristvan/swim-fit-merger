@@ -8,7 +8,7 @@ Apple Watch pool swim + Polar H10 heart rate → one FIT file that Strava accept
 
 **App:** https://rumpleristvan.github.io/swim-fit-merger/
 
-## Telepítés (installation)
+## Telepítés
 
 Az alkalmazás telepítés nélkül is használható a fenti címen, böngészőből. Telepítve saját ikonnal indul, és az első megnyitás után internet nélkül is működik. A fájlok sosem kerülnek fel sehova, minden a készüléken történik.
 
