@@ -126,6 +126,10 @@ További függvények:
 | `pyRound()` | Kerekítés pontosan úgy, ahogy a Python csinálja (a .5-öt a páros felé) – ettől bájtra azonos a TypeScript és a Python kimenete. |
 | `DEFAULT_OPTIONS` | Az alapbeállítások: 15 mp elrugaszkodás-határ, 2 mp pulzustolerancia, 60%-os hihetőségi határ. |
 
+### `src/health/` – az Egészség-export (ZIP) mint Watch-bemenet
+
+Az `xml.ts`, `units.ts`, `export.ts`, `zip.ts` és `read.ts` a watch-fit repóból másolt export-olvasó: a ZIP tartalomjegyzékéből megkeresi az `export.xml`-t, a böngésző kicsomagolójával darabonként olvassa, és csak az edzéseket, valamint a kért típusú mintákat (távolság, pulzus) tartja meg egy időablakban. A `watchSwim.ts` ebből a Strava „Export Original” fájljával azonos szerkezetű Watch FIT-et épít (időzítő-események a szakaszok körül, köridők, távolság hosszonként, a végén a rekordok), így a `mergeSwim()` változatlanul dolgozik rajta. Ha az exportban más app (Polar Flow) írt pulzust az úszás idejére, abból H10-szerű pulzus-FIT készül, és a H10-fájl elhagyható. A december 1-jei és 3-i úszáson a ZIP-es út ugyanazt a távot, pihenőszámot és pulzust adja, mint a Strava-fájl (`tests/regression/health-export.test.ts`, csak helyben, személyes adattal fut).
+
 ### `src/ui/main.ts` – a felület
 
 - Fájlbetöltés (gomb vagy húzás) → `parseFit` + `describe` → a két mező kitöltése.

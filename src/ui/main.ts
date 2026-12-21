@@ -2,6 +2,9 @@ import './style.css';
 import { parseFit, type FitFile } from '../fit/fit';
 import { describe, mergeSwim, type FileSummary, type MergeReport } from '../merge/merge';
 import { drawChart } from './chart';
+import { readExport } from '../health/read';
+import type { ScanResult, Workout } from '../health/export';
+import { buildHeartRateFit, buildWatchFit, externalHeartRate, findSwim, swimScanOptions } from '../health/watchSwim';
 
 type Slot = 'watch' | 'polar';
 interface Loaded { name: string; bytes: Uint8Array; d: FileSummary }
@@ -9,6 +12,11 @@ interface Loaded { name: string; bytes: Uint8Array; d: FileSummary }
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const state: { watch: Loaded | null; polar: Loaded | null; result: { bytes: Uint8Array; report: MergeReport; back: FitFile } | null; fname: string } =
   { watch: null, polar: null, result: null, fname: '' };
+
+/** Apple Health export used in place of the Watch FIT. */
+interface Health { file: File; scan: ScanResult; swims: Workout[]; swim: Workout | null }
+let health: Health | null = null;
+const RECENT_DAYS = 60;  // without an H10 file, samples of swims this recent are read first
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const fmtDur = (s: number) => {
@@ -37,6 +45,15 @@ function slotText(f: Loaded): string {
     : `${f.name}\n${span} · ${d.hrSamples} pulzusminta`;
 }
 
+const exportHr = () => (health?.swim ? externalHeartRate(health.swim, health.scan) : null);
+
+function healthText(h: Health): string {
+  const w = h.swim;
+  if (!w) return `${h.file.name}\nAz exportban nincs úszás.`;
+  const u = w.start / 1000;
+  return `${h.file.name}\nÚszás: ${fmtDate(u)} ${fmtClock(u)}–${fmtClock(w.end / 1000)} · ${h.swims.length} úszás az exportban`;
+}
+
 function render() {
   for (const k of ['watch', 'polar'] as Slot[]) {
     const f = state[k], info = $('info-' + k);
@@ -44,23 +61,105 @@ function render() {
     info.style.whiteSpace = 'pre-line';
     $('slot-' + k).classList.toggle('ready', !!f);
   }
-  $<HTMLButtonElement>('go').disabled = !(state.watch && state.polar);
-  $('status').textContent = state.watch && state.polar ? '' : 'Mindkét fájl kell.';
+  const hr = exportHr();
+  if (health) {
+    $('info-watch').textContent = healthText(health);
+    $('slot-watch').classList.toggle('ready', !!health.swim);
+    if (!state.polar && hr) {
+      $('info-polar').textContent = `Nem kötelező: az exportban van pulzus ehhez az úszáshoz (${hr.source}).`;
+      $('slot-polar').classList.add('ready');
+    }
+  }
+  const watchReady = health ? !!health.swim : !!state.watch;
+  const polarReady = !!state.polar || (!!health && !!hr);
+  $<HTMLButtonElement>('go').disabled = !(watchReady && polarReady);
+  $('status').textContent = watchReady && polarReady ? ''
+    : health?.swim ? 'Ehhez az úszáshoz nincs pulzus az exportban: add meg a H10-fájlt.' : 'Mindkét fájl kell.';
 }
+
+const isHealthExport = (file: File) => /\.(zip|xml)$/i.test(file.name);
 
 async function accept(files: File[]) {
   showErr($('err'), '');
+  // The H10 file first: its time picks the swim from the export.
+  files = [...files].sort((a, b) => Number(isHealthExport(a)) - Number(isHealthExport(b)));
   for (const file of files) {
     try {
+      if (isHealthExport(file)) { await loadHealth(file); continue; }
       const f = await loadFile(file);
       if (f.d.role === 'unknown') throw new Error(`${file.name}: nem ismerhető fel sem Watch-úszásként, sem H10-pulzusfelvételként.`);
       state[f.d.role] = f;
+      if (f.d.role === 'watch') health = null;  // a Watch FIT replaces the export
+      if (f.d.role === 'polar' && health) await pickSwimForPolar();
     } catch (e) { showErr($('err'), e instanceof Error ? e.message : String(e)); }
   }
   state.result = null;
   $('result').style.display = 'none';
   render();
 }
+
+// ---- Apple Health export ----
+
+/** Reads the export: swims, and the samples needed in the given window (Unix ms). */
+async function scanExport(file: File, from: number, to: number): Promise<ScanResult> {
+  const info = $('info-watch');
+  info.textContent = `${file.name}\nOlvasás…`;
+  return readExport(file, { ...swimScanOptions(0, 0), from, to }, (read, total) => {
+    info.textContent = `${file.name}\nOlvasás: ${Math.round((read / total) * 100)}%`;
+  });
+}
+
+/** Around the H10 recording if there is one, otherwise the recent swims. */
+function scanWindow(): [number, number] {
+  const p = state.polar?.d;
+  if (p) { const o = swimScanOptions(p.start, p.end); return [o.from, o.to]; }
+  return [Date.now() - RECENT_DAYS * 86400_000, Date.now()];
+}
+
+async function loadHealth(file: File): Promise<void> {
+  state.watch = null;
+  health = null;
+  const scan = await scanExport(file, ...scanWindow());
+  const swims = scan.workouts.filter(w => w.activity === 'HKWorkoutActivityTypeSwimming').sort((a, b) => b.start - a.start);
+  health = { file, scan, swims, swim: null };
+  if (state.polar) health.swim = findSwim(scan, state.polar.d.start, state.polar.d.end);
+  else health.swim = swims[0] ?? null;
+  if (state.polar && !health.swim) throw new Error('Az exportban nincs úszás a H10-felvétel idején.');
+  fillSwimPicker();
+}
+
+/** The H10 file arrived after the export: read the export again around its time. */
+async function pickSwimForPolar(): Promise<void> {
+  const h = health!;
+  h.scan = await scanExport(h.file, ...scanWindow());
+  h.swim = findSwim(h.scan, state.polar!.d.start, state.polar!.d.end);
+  if (!h.swim) throw new Error('Az exportban nincs úszás a H10-felvétel idején.');
+  fillSwimPicker();
+}
+
+function fillSwimPicker(): void {
+  const h = health!, select = $<HTMLSelectElement>('swim');
+  select.innerHTML = h.swims.map((w, i) => {
+    const u = w.start / 1000;
+    const m = w.stats.HKQuantityTypeIdentifierDistanceSwimming?.sum;
+    return `<option value="${i}">${fmtDate(u)} ${fmtClock(u)} · ${fmtDur(w.durationS)}${m ? ' · ' + fmtM(m) : ''}</option>`;
+  }).join('');
+  select.value = String(h.swim ? h.swims.indexOf(h.swim) : 0);
+  $('pick').hidden = h.swims.length < 2 || !!state.polar;
+}
+
+$('swim').addEventListener('change', async () => {
+  const h = health!, w = h.swims[Number($<HTMLSelectElement>('swim').value)];
+  showErr($('err'), '');
+  try {
+    // Older swims: the samples are read now, around this swim.
+    if (w.start < Date.now() - RECENT_DAYS * 86400_000) h.scan = await scanExport(h.file, w.start - 3600_000, w.end + 3600_000);
+    h.swim = w;
+  } catch (e) { showErr($('err'), e instanceof Error ? e.message : String(e)); }
+  state.result = null;
+  $('result').style.display = 'none';
+  render();
+});
 
 for (const k of ['watch', 'polar'] as Slot[]) {
   const slot = $('slot-' + k), inp = $<HTMLInputElement>('in-' + k);
@@ -77,9 +176,19 @@ document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?
 
 $('go').addEventListener('click', () => {
   showErr($('err'), '');
-  if (!state.watch || !state.polar) return;
   try {
-    const r = mergeSwim(state.watch.bytes, state.polar.bytes, {
+    let watchBytes: Uint8Array, polarBytes: Uint8Array;
+    if (health?.swim) {
+      watchBytes = buildWatchFit(health.swim, health.scan);
+      const hr = exportHr();
+      if (state.polar) polarBytes = state.polar.bytes;
+      else if (hr) polarBytes = buildHeartRateFit(hr.samples);
+      else return;
+    } else if (state.watch && state.polar) {
+      watchBytes = state.watch.bytes;
+      polarBytes = state.polar.bytes;
+    } else return;
+    const r = mergeSwim(watchBytes, polarBytes, {
       keepShort: $<HTMLInputElement>('opt-keep').checked,
       shortS: Math.max(5, Math.min(30, +$<HTMLInputElement>('opt-short').value || 15)),
       minFrac: Math.max(0.3, Math.min(0.9, (+$<HTMLInputElement>('opt-frac').value || 60) / 100)),
@@ -100,6 +209,9 @@ function showResult() {
   const notes: [string, string][] = [];
   const ok = (t: string) => notes.push(['ok', t]), warn = (t: string) => notes.push(['warn', t]);
   ok(`A kész fájl visszaolvasva, CRC rendben. ${r.laps} szakasz és az összes esemény változatlan.`);
+  if (health) ok(state.polar
+    ? 'Táv, hosszok és pihenők az Egészség-exportból, pulzus a H10-fájlból.'
+    : `Táv, hosszok és pihenők az Egészség-exportból, pulzus szintén onnan (${exportHr()?.source}), H10-fájl nélkül.`);
   ok(`A H10 ${fmtClock(r.polarStart)}–${fmtClock(r.polarEnd)} között rögzített, így lefedi a teljes úszást (${fmtClock(r.start)}–${fmtClock(r.end)}).`);
   if (r.clock && r.clock.zero) {
     const z = r.clock.zero;

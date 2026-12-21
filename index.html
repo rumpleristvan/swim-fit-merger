@@ -27,10 +27,10 @@
 <section class="band"><div class="wrap">
   <div class="slots">
     <label class="slot" id="slot-watch" tabindex="-1">
-      <span class="src">1. Strava → az Apple Watch-os aktivitás → ⋯ → Export Original</span>
+      <span class="src">1. Strava → az Apple Watch-os aktivitás → ⋯ → Export Original, vagy az iPhone Egészség-exportja (ZIP)</span>
       <h2>Apple Watch</h2>
       <span class="info" id="info-watch">Koppints ide, vagy húzd ide a fájlt.</span>
-      <input type="file" accept=".fit,.FIT" id="in-watch">
+      <input type="file" accept=".fit,.FIT,.zip,.xml" id="in-watch">
     </label>
     <label class="slot" id="slot-polar" tabindex="-1">
       <span class="src">2. Polar Flow web → ugyanaz az edzés → Exportálás → FIT</span>
@@ -39,7 +39,8 @@
       <input type="file" accept=".fit,.FIT" id="in-polar">
     </label>
   </div>
-  <p class="drop">Mindegy, melyik fájl hova kerül: a program a tartalmuk alapján felismeri, melyik az óráé és melyik a pulzuspánté.</p>
+  <label class="pick" id="pick" hidden>Úszás az exportból <select id="swim"></select></label>
+  <p class="drop">Mindegy, melyik fájl hova kerül: a program a tartalmuk alapján felismeri, melyik az óráé és melyik a pulzuspánté. Ha az Egészség-exportban a Polar Flow-tól van pulzus az úszáshoz, a H10-fájl el is maradhat.</p>
   <div class="err" id="err" role="alert"></div>
   <details class="adv"><summary>Haladó beállítások</summary>
     <div class="opts">

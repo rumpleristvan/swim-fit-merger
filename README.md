@@ -44,13 +44,15 @@ A letöltött FIT a Letöltések mappába kerül. A Strava-feltöltés a webes f
 
 ## A kiinduló fájlok letöltése
 
-A Strava és a Polar Flow mobilappjából nem lehet FIT fájlt exportálni, ezért mindkettőt a **webes felületről** kell letölteni. Macen ez egyszerű böngészőben megy, iPhone-on Safariban, **asztali webhely** módban.
+**Egyszerűbb út: az Egészség-export (ZIP).** iPhone: **Egészség** → profilkép → az összes egészségügyi adat exportálása, majd a kész ZIP-et AirDroppal vagy iCloud Drive-on a Macre. Az app a ZIP-ből kiolvassa az úszásokat (táv, hosszok, pihenők), és a legfrissebbet választja; több úszásnál lista jelenik meg. Ha a Polar Flow app szinkronizál az Egészség appba, az exportban a H10 pulzusa is benne van másodpercenként, így **H10-fájl sem kell**: elég a ZIP. Ha mégis megadsz H10-fájlt, az app annak az időpontja alapján keresi ki az úszást, és a pulzust abból veszi. A ZIP nagy (akár 1–2 GB kicsomagolva), ezért ezt az utat Macen érdemes használni; a fájl helyben marad, semmi nem kerül fel sehova.
+
+**A korábbi út** továbbra is működik, változatlanul: a Strava és a Polar Flow mobilappjából nem lehet FIT fájlt exportálni, ezért mindkettőt a **webes felületről** kell letölteni. Macen ez egyszerű böngészőben megy, iPhone-on Safariban, **asztali webhely** módban.
 
 ### Asztali webhely kérése iPhone-on (Safari)
 
 Nyisd meg az oldalt, koppints a címsor bal szélén az **aA** (vagy ☰) ikonra, majd válaszd az **Asztali webhely kérése** pontot. Így ugyanazok a menük jelennek meg, mint gépen.
 
-### 1. Apple Watch-úszás a Stravából (Export Original)
+### 1. Apple Watch-úszás a Stravából (Export Original) – a ZIP helyett
 
 1. Nyisd meg a **strava.com** oldalt, és jelentkezz be.
 2. Nyisd meg az Apple Watch-csal rögzített úszást (nem a Polar-edzést, ha az is fent van).
