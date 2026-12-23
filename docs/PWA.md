@@ -16,7 +16,7 @@ Egy kis JSON fájl, amely leírja, hogyan nézzen ki az app telepítve: név, ik
 
 A PWA lényege: egy háttérben futó JavaScript, amely a böngésző és a hálózat között áll. Minden kérést elkap, és eldönti, hogy a hálózatról vagy a saját tárolójából (Cache Storage) szolgálja ki.
 
-- **Első megnyitás:** elmenti az app fájljait, így később internet nélkül is betölt.
+- **Első megnyitás:** elmenti az app fájljait (a lefordított JS-t és CSS-t is, az `index.html` hivatkozásai alapján), így később internet nélkül is betölt.
 - **Frissítés:** ha van net, letölti az új változatot, a régi tárolót pedig törli.
 
 ## Hogyan néz ki ez ebben a projektben

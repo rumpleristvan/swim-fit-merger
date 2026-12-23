@@ -19,6 +19,16 @@ export function swimScanOptions(polarStart: number, polarEnd: number): ScanOptio
   return { types: new Set([DISTANCE, HEART_RATE]), from: polarStart * 1000 - margin, to: polarEnd * 1000 + margin };
 }
 
+/** What to read for one swim when there is no H10 file. */
+export function swimWindow(w: Workout): { from: number; to: number } {
+  return { from: w.start - 3600_000, to: w.end + 3600_000 };
+}
+
+/** Whether the samples of this swim were read in the scan. */
+export function coversSwim(scan: ScanResult, w: Workout): boolean {
+  return scan.window.from <= w.start && w.end <= scan.window.to;
+}
+
 /** The swim that overlaps the H10 recording most (Unix seconds), or null. */
 export function findSwim(scan: ScanResult, polarStart: number, polarEnd: number): Workout | null {
   let best: Workout | null = null, bestOverlap = 0;

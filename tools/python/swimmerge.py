@@ -5,6 +5,7 @@ records rebuilt at 1 Hz with Polar H10 heart rate and Watch distance.
 Distance is interpolated inside each pool length over swimming seconds only
 (held constant during Watch pauses). Push-off "lengths" (swim time < SHORT_S)
 are removed from the distance (records, containing lap, session).
+In open water (distance points are GPS samples, not pool lengths) nothing is removed.
 
 usage: python3 swimmerge.py watch.fit polar.fit out.fit [--keep-short] [--short-s 15]
 """
@@ -87,7 +88,14 @@ def main():
     clean = sorted(t2 - t1 for t1, t2, dd, mv in ivs if mv == t2 - t1)
     med = clean[len(clean) // 2] if clean else 35
     plaus = int(a.min_frac * med)   # shortest believable swim time for one length
-    for t1, t2, dd, mv in ivs:
+    # pool: steps typically at least short_s long, and most of them the same distance (within 2 cm)
+    mid = lambda v: sorted(v)[len(v) // 2]
+    pool = True
+    if ivs:
+        length = mid([dd for _, _, dd, _ in ivs])
+        same = sum(1 for _, _, dd, _ in ivs if abs(dd - length) <= 2)
+        pool = mid([t2 - t1 for t1, t2, _, _ in ivs]) >= a.short_s and same * 2 >= len(ivs)
+    for t1, t2, dd, mv in ivs if pool else []:
         if t2 - t1 < a.short_s:
             short.append((t1, t2, dd, mv))                    # push-off: too short even counting rest
         elif mv < plaus:

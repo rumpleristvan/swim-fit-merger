@@ -1,9 +1,18 @@
 // Offline support: the app shell is cached on first visit; workout files are never cached.
-const CACHE = 'swim-fit-merger-v4';
+const CACHE = 'swim-fit-merger-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
+// The first page load happens before this worker takes over, so the built JS/CSS (hashed
+// names) must be cached here too: they are read from the index.html being cached.
+async function cacheShell() {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })));
+  const html = await (await cache.match('./index.html')).text();
+  await cache.addAll([...html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)].map(m => m[1]));
+}
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(cacheShell().then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -20,8 +29,8 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match('./index.html')));
     return;
   }
-  // hashed build assets: cache first
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+  // hashed build assets: cache first (ignoreVary: module scripts send an Origin header, the install did not)
+  e.respondWith(caches.match(req, { ignoreVary: true }).then(hit => hit || fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   })));

@@ -113,6 +113,7 @@ Ez a program „agya”. A fő függvény a `mergeSwim()`; a lépései a kódban
    - **elrugaszkodás**: ha egy „hossz” a pihenőkkel együtt is 15 mp-nél rövidebb, kivesszük a távból (`shortS` beállítás);
    - **tévesen jelzett pihenő** (pl. deszkás lábtempó): ha a pihenő után a tipikus hosszidő 60%-ánál kevesebb úszás maradna, a pihenőt arra a hosszra figyelmen kívül hagyjuk (`minFrac`).
    A tipikus hosszidő a pihenő nélküli hosszok mediánja.
+   Nyílt vízen a távolságpontok GPS-minták, nem hosszok (`isPoolSwim()`), ezért ott egyik szabály sem érvényes, és a táv változatlan marad.
 5. **Másodpercenkénti táv** – két falérintés között a távot az úszással töltött másodpercekre egyenletesen osztjuk el; pihenő alatt nem nő. Ettől tud a Strava tempógörbét rajzolni.
 6. **Kimenet** – a Watch-fájl üzeneteit a rekordokig változatlanul átmásoljuk, a szakaszokhoz és az összesítéshez hozzáírjuk a H10 átlag/max pulzusát, majd másodpercenként egy új `record` üzenetet írunk (idő, pulzus, táv). Végül `buildFile()`.
 7. **Jelentés** – minden, amit a felület kiír: átlag/max pulzus, pihenők, javított hosszok, figyelmeztetések, óraszinkron.

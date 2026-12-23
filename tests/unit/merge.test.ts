@@ -85,6 +85,30 @@ suite('special lengths', () => {
   });
 });
 
+suite('open water', () => {
+  // distance points are GPS samples: [seconds, centimetres]
+  const swim = (steps: [number, number][]) => {
+    const w = makeWatch({ lengths: steps.map(([s]) => [0, s]), stepsCm: steps.map(([, cm]) => cm) });
+    return { w, r: mergeSwim(w.bytes, makePolar(T0, w.end)) };
+  };
+  it('keeps the distance when the points are dense', () => {
+    const { w, r } = swim(Array.from({ length: 120 }, () => [5, 500]));
+    expect(r.report.pool).toBe(false);
+    expect(r.report.outDistance).toBe(600);
+    expect(r.report.removedM).toBe(0);
+    expect(dataMessages(parseFit(r.bytes).msgs, MSG.SESSION)[0].vals[9]).toBe(w.distanceCm);
+  });
+  it('keeps the distance when only some of the points are dense', () => {
+    const { w, r } = swim(Array.from({ length: 40 }, (_, i) => [i % 3 ? 20 : 8, 700 + 37 * i]));
+    expect(r.report.pool).toBe(false);
+    expect(r.report.outDistance).toBe(w.distanceCm / 100);
+  });
+  it('still sees a pool swim with rests and a push-off as one', () => {
+    const w = makeWatch({ lengths: [[0, 32], [60, 33], [0, 8], [0, 34]] });
+    expect(mergeSwim(w.bytes, makePolar(T0, w.end)).report.pool).toBe(true);
+  });
+});
+
 suite('validation', () => {
   it('refuses a Polar file from another time', () => {
     const w = makeWatch({ lengths: [[0, 30], [0, 30]] });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readExport } from '../../src/health/read';
-import { buildHeartRateFit, buildWatchFit, externalHeartRate, findSwim, swimScanOptions } from '../../src/health/watchSwim';
+import { buildHeartRateFit, buildWatchFit, coversSwim, externalHeartRate, findSwim, swimScanOptions, swimWindow } from '../../src/health/watchSwim';
 import { describe as describeFit, mergeSwim } from '../../src/merge/merge';
 import { MSG, dataMessages, parseFit } from '../../src/fit/fit';
 import { SWIM_START, syntheticSwimExport } from '../helpers/healthSwim';
@@ -40,6 +40,17 @@ describe('Watch swim from the Health export', () => {
     expect(r.pauses).toBe(2);
     expect(r.pauseSeconds).toBe(120);
     expect(r.hrMissing).toBe(0);
+  });
+
+  it('knows when the samples of a swim were not read, and which window reads them', async () => {
+    const xml = new Blob([syntheticSwimExport()]);
+    const { types } = swimScanOptions(0, 0);
+    const far = await readExport(xml, { types, from: SWIM_START + 86400_000, to: SWIM_START + 2 * 86400_000 });
+    const w = far.workouts[0];  // workouts are always listed, samples only inside the window
+    expect(coversSwim(far, w)).toBe(false);
+    const near = await readExport(xml, { types, ...swimWindow(w) });
+    expect(coversSwim(near, w)).toBe(true);
+    expect(externalHeartRate(w, near)?.source).toBe('Polar Flow');
   });
 
   it('reports no heart rate when Polar Flow did not write any', async () => {

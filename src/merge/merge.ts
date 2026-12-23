@@ -12,6 +12,8 @@
  *   duration (e.g. kickboard drills), the rest is ignored for that length.
  * - A "length" that is shorter than `shortS` even including rest is a push-off
  *   and is removed from the distance (records, its lap and the session).
+ * - Both rules need one distance point per pool length. In open water the points are
+ *   GPS samples, so neither applies and the distance is kept as it is.
  */
 import {
   FIT_EPOCH, MSG, INVALID_U32, FitError, parseFit, dataMessages, concat, u32le,
@@ -39,6 +41,8 @@ export interface MergeReport {
   polarStart: number; polarEnd: number;
   records: number; hrMissing: number; polarSamples: number;
   hrAvg: number; hrMax: number;
+  /** One distance point per pool length; false in open water. */
+  pool: boolean;
   pauses: number; pauseSeconds: number; medianLength: number;
   pauseOverrides: { lengthEnd: number; total: number; watchSwim: number; used: number }[];
   shortLengths: { start: number; end: number; swim: number; m: number }[];
@@ -65,6 +69,18 @@ export function pyRound(x: number): number {
 }
 
 const validHr = (v: number | undefined): v is number => v !== undefined && v !== 0 && v !== 255;
+
+/**
+ * True if the distance steps are pool lengths: typically at least `shortS` long, and most of
+ * them the same distance (within 2 cm, for rounding). GPS samples are dense or irregular.
+ */
+export function isPoolSwim(steps: { seconds: number; cm: number }[], shortS: number): boolean {
+  if (!steps.length) return true;
+  const mid = (v: number[]) => v.sort((a, b) => a - b)[Math.floor(v.length / 2)];
+  const length = mid(steps.map(s => s.cm));
+  const same = steps.filter(s => Math.abs(s.cm - length) <= 2).length;
+  return mid(steps.map(s => s.seconds)) >= shortS && same * 2 >= steps.length;
+}
 
 /** Tell a Watch swim from a Polar HR recording and give a short preview. */
 export function describe(file: FitFile): FileSummary {
@@ -182,7 +198,8 @@ export function mergeSwim(watchBytes: Uint8Array, polarBytes: Uint8Array, option
   const plausible = Math.trunc(o.minFrac * med);
   const short: [number, number, number, number][] = [];
   const badpause: [number, number, number, number][] = [];
-  for (const [t1, t2, dd, mv] of intervals) {
+  const pool = isPoolSwim(intervals.map(([t1, t2, dd]) => ({ seconds: t2 - t1, cm: dd })), o.shortS);
+  if (pool) for (const [t1, t2, dd, mv] of intervals) {
     if (t2 - t1 < o.shortS) short.push([t1, t2, dd, mv]);
     else if (mv < plausible) badpause.push([t1, t2, mv, Math.min(t2 - t1, med)]);
   }
@@ -272,6 +289,7 @@ export function mergeSwim(watchBytes: Uint8Array, polarBytes: Uint8Array, option
       polarStart: pt[0] + FIT_EPOCH, polarEnd: pt[pt.length - 1] + FIT_EPOCH,
       records: wend - wstart + 1, hrMissing: missing, polarSamples: polar.length,
       hrAvg: avg, hrMax: mx,
+      pool,
       pauses: paused.length, pauseSeconds: paused.reduce((s, [x, y]) => s + y - x, 0), medianLength: med,
       pauseOverrides: badpause.map(([t1, t2, mv, sw]) => ({ lengthEnd: t2 - wstart, total: t2 - t1, watchSwim: mv, used: sw })),
       shortLengths: short.map(([t1, t2, dd, mv]) => ({ start: t1 - wstart, end: t2 - wstart, swim: mv, m: dd / 100 })),
