@@ -4,7 +4,7 @@ import { describe, mergeSwim, type FileSummary, type MergeReport } from '../merg
 import { drawChart } from './chart';
 import { readExport } from '../health/read';
 import type { ScanResult, Workout } from '../health/export';
-import { buildHeartRateFit, buildWatchFit, externalHeartRate, findSwim, swimScanOptions } from '../health/watchSwim';
+import { buildHeartRateFit, buildWatchFit, coversSwim, externalHeartRate, findSwim, swimScanOptions, swimWindow } from '../health/watchSwim';
 
 type Slot = 'watch' | 'polar';
 interface Loaded { name: string; bytes: Uint8Array; d: FileSummary }
@@ -116,15 +116,23 @@ function scanWindow(): [number, number] {
   return [Date.now() - RECENT_DAYS * 86400_000, Date.now()];
 }
 
+/** Reads the samples of a swim that is outside the window read so far. */
+async function ensureSamples(h: Health, w: Workout): Promise<void> {
+  if (coversSwim(h.scan, w)) return;
+  const { from, to } = swimWindow(w);
+  h.scan = await scanExport(h.file, from, to);
+}
+
 async function loadHealth(file: File): Promise<void> {
   state.watch = null;
   health = null;
   const scan = await scanExport(file, ...scanWindow());
   const swims = scan.workouts.filter(w => w.activity === 'HKWorkoutActivityTypeSwimming').sort((a, b) => b.start - a.start);
-  health = { file, scan, swims, swim: null };
-  if (state.polar) health.swim = findSwim(scan, state.polar.d.start, state.polar.d.end);
-  else health.swim = swims[0] ?? null;
-  if (state.polar && !health.swim) throw new Error('Az exportban nincs úszás a H10-felvétel idején.');
+  const h: Health = { file, scan, swims, swim: null };
+  if (state.polar) h.swim = findSwim(scan, state.polar.d.start, state.polar.d.end);
+  else if (swims[0]) { await ensureSamples(h, swims[0]); h.swim = swims[0]; }
+  health = h;
+  if (state.polar && !h.swim) throw new Error('Az exportban nincs úszás a H10-felvétel idején.');
   fillSwimPicker();
 }
 
@@ -149,13 +157,16 @@ function fillSwimPicker(): void {
 }
 
 $('swim').addEventListener('change', async () => {
-  const h = health!, w = h.swims[Number($<HTMLSelectElement>('swim').value)];
+  const h = health!, select = $<HTMLSelectElement>('swim'), w = h.swims[Number(select.value)];
   showErr($('err'), '');
+  // No second choice or merge while the samples of this swim are being read.
+  select.disabled = true;
+  $<HTMLButtonElement>('go').disabled = true;
   try {
-    // Older swims: the samples are read now, around this swim.
-    if (w.start < Date.now() - RECENT_DAYS * 86400_000) h.scan = await scanExport(h.file, w.start - 3600_000, w.end + 3600_000);
+    await ensureSamples(h, w);
     h.swim = w;
   } catch (e) { showErr($('err'), e instanceof Error ? e.message : String(e)); }
+  select.disabled = false;
   state.result = null;
   $('result').style.display = 'none';
   render();
@@ -219,7 +230,8 @@ function showResult() {
       warn(`Óraszinkron: eltolással jobb az egyezés (${r.clock.best.lag} mp). Ellenőrizd az órák idejét.`);
     else ok(`Óraszinkron: a Watch csuklós pulzusa és a H10 eltolás nélkül egyezik (r = ${z.r.toFixed(2)}, átlagos eltérés ${z.mad.toFixed(1)} bpm).`);
   }
-  ok(`${r.pauses} pihenő (összesen ${fmtDur(r.pauseSeconds)}), tipikus hosszidő ${r.medianLength} mp.`);
+  ok(`${r.pauses} pihenő (összesen ${fmtDur(r.pauseSeconds)})${r.pool ? `, tipikus hosszidő ${r.medianLength} mp` : ''}.`);
+  if (!r.pool) ok('Nyílt vízi úszás: a távolságpontok nem medencehosszok, ezért a táv változatlan maradt.');
   for (const p of r.pauseOverrides)
     warn(`A ${fmtDur(p.lengthEnd)}-nál véget érő hossznál a Watch pihenőt jelzett, így csak ${p.watchSwim} mp úszás maradt volna. Valódi hossznak vettem (${p.used} mp úszás), pl. deszkás lábtempó.`);
   const keep = $<HTMLInputElement>('opt-keep').checked;

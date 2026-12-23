@@ -96,6 +96,7 @@ Az eredeti Apple Watch-os aktivitást előbb töröld a Stravából (miután az 
 4. Distance between two wall touches is spread over the swimming seconds of that length; Watch rests hold it constant.
    - A Watch rest that leaves less than 60 % of the typical length time to swim inside a normal-length interval (e.g. kickboard) is ignored for that length.
    - A "length" shorter than 15 s including rest is a push-off and is removed from records, its lap and the session.
+   - In open water the distance points are GPS samples, not lengths: neither rule applies, the distance is kept.
 5. A clock check compares the Watch's wrist HR with the H10 at ±90 s to spot clock offsets.
 6. The output is re-read (CRC, structure) before it is offered for download.
 

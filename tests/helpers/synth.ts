@@ -15,6 +15,8 @@ export interface SwimPlan {
   lengths: [number, number][];
   /** Lengths (by index) whose rest is reported by the Watch *inside* the swim (kickboard case). */
   restInsideSwim?: number[];
+  /** Distance of each entry in centimetres, when not 25 m (open water). */
+  stepsCm?: number[];
 }
 
 /** Build a Watch FIT plus the expected distance/timing facts. */
@@ -34,7 +36,7 @@ export function makeWatch(plan: SwimPlan) {
         t += rest + swim;
       }
     } else t += swim;
-    d += 2500;
+    d += plan.stepsCm?.[i] ?? 2500;
     dist.push([t, d]);
   });
   const end = t;
@@ -52,7 +54,7 @@ export function makeWatch(plan: SwimPlan) {
   for (const [et, typ] of events) parts.push(Uint8Array.from([0, 0, typ, ...u32le(et)]));
   // laps: one per length; start_time(2), timestamp, total_distance(9)
   parts.push(encodeDefinition(0, MSG.LAP, [[253, 4, 134], [2, 4, 134], [9, 4, 134]]));
-  for (let i = 1; i < dist.length; i++) parts.push(Uint8Array.from([0, ...u32le(dist[i][0]), ...u32le(dist[i - 1][0]), ...u32le(2500)]));
+  for (let i = 1; i < dist.length; i++) parts.push(Uint8Array.from([0, ...u32le(dist[i][0]), ...u32le(dist[i - 1][0]), ...u32le(dist[i][1] - dist[i - 1][1])]));
   // records: distance-only (local 0) and Watch wrist HR-only every 7 s (local 1)
   parts.push(encodeDefinition(0, MSG.RECORD, [[253, 4, 134], [5, 4, 134]]));
   parts.push(encodeDefinition(1, MSG.RECORD, [[253, 4, 134], [3, 1, 2]]));
