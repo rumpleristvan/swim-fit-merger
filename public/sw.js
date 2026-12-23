@@ -1,5 +1,8 @@
 // Offline support: the app shell is cached on first visit; workout files are never cached.
-const CACHE = 'swim-fit-merger-v5';
+// Cache Storage is shared by every app on the same origin (rumpleristvan.github.io),
+// so only caches with this prefix are ours to delete.
+const PREFIX = 'swim-fit-merger-';
+const CACHE = PREFIX + 'v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 // The first page load happens before this worker takes over, so the built JS/CSS (hashed
@@ -16,7 +19,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -25,7 +28,9 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     // network first, so a new version arrives as soon as you're online
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res;
+      // an error page must not replace the working offline copy
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+      return res;
     }).catch(() => caches.match('./index.html')));
     return;
   }

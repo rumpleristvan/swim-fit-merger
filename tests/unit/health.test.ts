@@ -53,6 +53,15 @@ describe('Watch swim from the Health export', () => {
     expect(externalHeartRate(w, near)?.source).toBe('Polar Flow');
   });
 
+  it('does not take sparse wrist heart rate for a chest strap when another app recorded the swim', async () => {
+    const s = await scan();
+    const w = findSwim(s, ...polarSpan)!;
+    const type = 'HKQuantityTypeIdentifierHeartRate';
+    const wrist = s.samples.get(type)!.filter((_, i) => i % 5 === 0).map(x => ({ ...x, source: w.source }));
+    s.samples.set(type, wrist);
+    expect(externalHeartRate({ ...w, source: 'Other swim app' }, s)).toBeNull();
+  });
+
   it('reports no heart rate when Polar Flow did not write any', async () => {
     const s = await scan(false);
     expect(externalHeartRate(findSwim(s, ...polarSpan)!, s)).toBeNull();
