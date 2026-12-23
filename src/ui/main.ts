@@ -223,12 +223,15 @@ function showResult() {
   if (health) ok(state.polar
     ? 'Táv, hosszok és pihenők az Egészség-exportból, pulzus a H10-fájlból.'
     : `Táv, hosszok és pihenők az Egészség-exportból, pulzus szintén onnan (${exportHr()?.source}), H10-fájl nélkül.`);
-  ok(`A H10 ${fmtClock(r.polarStart)}–${fmtClock(r.polarEnd)} között rögzített, így lefedi a teljes úszást (${fmtClock(r.start)}–${fmtClock(r.end)}).`);
+  const lateBy = Math.max(0, r.polarStart - r.start), earlyBy = Math.max(0, r.end - r.polarEnd);
+  const recorded = `A H10 ${fmtClock(r.polarStart)}–${fmtClock(r.polarEnd)} között rögzített`;
+  if (!lateBy && !earlyBy) ok(`${recorded}, így lefedi a teljes úszást (${fmtClock(r.start)}–${fmtClock(r.end)}).`);
+  else warn(`${recorded}, így nem fedi le a teljes úszást: ${[lateBy && `az elejéről ${lateBy} mp`, earlyBy && `a végéről ${earlyBy} mp`].filter(Boolean).join(', ')} hiányzik.`);
   if (r.clock && r.clock.zero) {
     const z = r.clock.zero;
-    if (Math.abs(r.clock.best.lag) > 9 && r.clock.best.r - z.r > 0.05)
-      warn(`Óraszinkron: eltolással jobb az egyezés (${r.clock.best.lag} mp). Ellenőrizd az órák idejét.`);
-    else ok(`Óraszinkron: a Watch csuklós pulzusa és a H10 eltolás nélkül egyezik (r = ${z.r.toFixed(2)}, átlagos eltérés ${z.mad.toFixed(1)} bpm).`);
+    // a likely offset is already among r.warnings
+    if (!(Math.abs(r.clock.best.lag) > 9 && r.clock.best.r - z.r > 0.05))
+      ok(`Óraszinkron: a Watch csuklós pulzusa és a H10 eltolás nélkül egyezik (r = ${z.r.toFixed(2)}, átlagos eltérés ${z.mad.toFixed(1)} bpm).`);
   }
   ok(`${r.pauses} pihenő (összesen ${fmtDur(r.pauseSeconds)})${r.pool ? `, tipikus hosszidő ${r.medianLength} mp` : ''}.`);
   if (!r.pool) ok('Nyílt vízi úszás: a távolságpontok nem medencehosszok, ezért a táv változatlan maradt.');

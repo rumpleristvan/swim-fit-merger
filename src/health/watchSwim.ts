@@ -170,8 +170,9 @@ export function externalHeartRate(w: Workout, scan: ScanResult): { source: strin
   }
   let best: { source: string; samples: Sample[] } | null = null;
   for (const [source, samples] of counts) if (!best || samples.length > best.samples.length) best = { source, samples };
-  // At least one sample every ~10 s on average, otherwise it is not a chest strap recording.
-  return best && best.samples.length >= (w.end - w.start) / 10_000 ? best : null;
+  // A chest strap gives a sample every second; the watch's own wrist heart rate (every ~5-7 s)
+  // also ends up here when another app recorded the workout, and must not pass for a strap.
+  return best && best.samples.length >= (w.end - w.start) / 3_000 ? best : null;
 }
 
 /** A heart-rate-only FIT, shaped like the H10 file from Polar Flow, from Health samples. */

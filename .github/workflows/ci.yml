@@ -12,7 +12,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # per branch/PR, so a pull request run cannot cancel a release from main
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

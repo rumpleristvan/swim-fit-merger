@@ -17,7 +17,7 @@ Egy kis JSON fájl, amely leírja, hogyan nézzen ki az app telepítve: név, ik
 A PWA lényege: egy háttérben futó JavaScript, amely a böngésző és a hálózat között áll. Minden kérést elkap, és eldönti, hogy a hálózatról vagy a saját tárolójából (Cache Storage) szolgálja ki.
 
 - **Első megnyitás:** elmenti az app fájljait (a lefordított JS-t és CSS-t is, az `index.html` hivatkozásai alapján), így később internet nélkül is betölt.
-- **Frissítés:** ha van net, letölti az új változatot, a régi tárolót pedig törli.
+- **Frissítés:** ha van net, letölti az új változatot, a saját régi tárolóját pedig törli (a többi, ugyanazon a címen futó appét nem).
 
 ## Hogyan néz ki ez ebben a projektben
 
@@ -32,7 +32,7 @@ A PWA lényege: egy háttérben futó JavaScript, amely a böngésző és a hál
 
 ### Új verzió kiadásakor
 
-Ha változik az app, a `public/sw.js` elején lévő `CACHE` nevet érdemes léptetni (`swim-fit-merger-v2` → `v3`). Így a telepített appok biztosan eldobják a régi tárolót. A `main` ágra feltöltés után a GitHub Actions automatikusan lefordítja és kirakja az új verziót; a telepített app a következő, internettel történő megnyitáskor frissül (iPhone-on: az app bezárása az alkalmazásváltóban, majd újranyitás).
+Ha változik az app, a `public/sw.js` elején lévő `CACHE` név verzióját érdemes léptetni (`v6` → `v7`). Így a telepített appok biztosan eldobják a régi tárolót. A `main` ágra feltöltés után a GitHub Actions automatikusan lefordítja és kirakja az új verziót; a telepített app a következő, internettel történő megnyitáskor frissül (iPhone-on: az app bezárása az alkalmazásváltóban, majd újranyitás).
 
 ## Hogyan dolgozik a böngészőben
 
